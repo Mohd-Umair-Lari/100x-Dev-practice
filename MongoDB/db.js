@@ -1,17 +1,15 @@
 const mongoose = require('mongoose');
 
 const Schema = mongoose.Schema;
-const ObjectId = mongoose.ObjectId;
+const ObjectId = mongoose.Schema.Types.ObjectId;
 
 const userSchema = new Schema({
-    id: ObjectId,
     name: String,
     email: {type: String, unique: true},
     password: String
 });
 
 const TodoSchema  = new Schema({
-    id: ObjectId,
     userId: ObjectId,
     title: String,
     done: Boolean

@@ -1,12 +1,12 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { userModel, todoModel } = require('./db');
-const { auth, secret } = require('./auth');
+const { auth, secret, jwt } = require('./auth');
 const app = express();
 const port = 3000;
 mongoose.connect("mongodb+srv://umairlari:umairlari@cluster0.dydq9ij.mongodb.net/Todo");
 
 app.use(express.json());
-app.use(auth);
 
 app.post('/signup', async (req, res) => {
     const email = req.body.email;
@@ -31,7 +31,7 @@ app.post('/signin', async (req, res) => {
     });
     if(user) {
         const token = jwt.sign({ 
-            id: user._id 
+            id: user._id.toString()
         }, secret);
         res.json({ 
             token: token
@@ -43,12 +43,10 @@ app.post('/signin', async (req, res) => {
     }
 });
 
-app.post('/todo', async (req, res) => {
+app.post('/todo', auth, async (req, res) => {
     const title = req.body.title;
-    const token = req.headers.authorization;
-    const decoded = jwt.verify(token, secret);
     await todoModel.create({
-        userId: decoded.id,
+        userId: req.userId,
         title: title,
         done: false
     });
@@ -57,15 +55,11 @@ app.post('/todo', async (req, res) => {
     });
 });
 
-app.get('/todo',async (req, res) => {
-    const token = req.headers.authorization;
-    const decoded = jwt.verify(token, secret);
+app.get('/todo',auth, async (req, res) => {
     const todos = await todoModel.find({
-        userId: decoded.id
+        userId: req.userId
     });
-    res.json({ 
-        todos: todos
-    });
+    res.json(todos);
 });
 
 app.listen(port);
