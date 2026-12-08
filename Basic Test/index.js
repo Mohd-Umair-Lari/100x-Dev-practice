@@ -27,7 +27,8 @@ app.post('/signup', async (req, res) => {
 
     if(!parsedData){
         res.status(405).json({
-            message : 'write correct email and password formats'
+            message : 'write correct email and password formats',
+            error : parsedData.error
         });
         return;
     }
