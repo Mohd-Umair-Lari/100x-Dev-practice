@@ -1,6 +1,10 @@
+const mongoose = require('mongoose');
 const express=require("express");
+const jwt=require('jsonwebtoken');
 const app=express();
 const {adminModel, userModel, courseModel, purchaseModel} = require('./db.js')
+
+app.use(express.json());
 
 app.get("/",(req, res) => {
     return json({
@@ -26,6 +30,8 @@ app.post("/signup",async (req,res) => {
     res.json({
         message : ans
     });
-})
+});
+
+app.post()
 
 app.listen(3000);
