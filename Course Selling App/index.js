@@ -1,10 +1,13 @@
 const mongoose = require('mongoose');
 const express=require("express");
-const jwt=require('jsonwebtoken');
 const app=express();
-const {adminModel, userModel, courseModel, purchaseModel} = require('./db.js')
+const {adminModel, userModel, courseModel, purchaseModel} = require('./db')
+const { auth, secret, jwt } = require('./auth');
+const { adminHandler } = require("./admin")
 
 app.use(express.json());
+
+adminHandler(app, auth);
 
 app.get("/",(req, res) => {
     return json({
@@ -32,6 +35,37 @@ app.post("/signup",async (req,res) => {
     });
 });
 
-app.post()
+app.post("/signin", async(req, res) => {
+    const email = req.body.email;
+    const password = req.body.password;
+    const user = await userModel.findOne({
+        email: email,
+        password: password
+    });
+    if(user) {
+        const token = jwt.sign({ 
+            id: user._id.toString()
+        }, secret);
+        res.json({ 
+            token: token
+        });
+    } else {
+        res.status(401).json({
+            message: 'Invalid email or password'
+        });
+    }
+});
+
+app.get("/courses", auth, (req,res) => {
+
+});
+
+app.get("/user/courses", auth, (req,res) => {
+    
+});
+
+app.post("/courses/purchase", auth, (req,res) => {
+    // expect user to pay the money skipping the razorpay webhook as of now.
+});
 
 app.listen(3000);
