@@ -3,7 +3,7 @@ const express=require("express");
 const app=express();
 const {adminModel, userModel, courseModel, purchaseModel} = require('./db')
 const { auth, secret, jwt } = require('./auth');
-const { adminHandler } = require("./admin")
+const { adminHandler } = require("./routes/admin")
 
 app.use(express.json());
 
